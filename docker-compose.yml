@@ -1,0 +1,54 @@
+name: profit-guard
+
+services:
+  app-db:
+    image: postgres:16-alpine
+    container_name: profit-guard-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: profit_guard
+      POSTGRES_USER: profit_user
+      POSTGRES_PASSWORD: profit_pass
+    ports:
+      - "55433:5432"
+    volumes:
+      - app_db_data:/var/lib/postgresql/data
+
+  app-backend:
+    build:
+      context: ./backend
+    container_name: profit-guard-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      APP_PORT: ${APP_PORT:-4000}
+      APP_HOST: ${APP_HOST:-0.0.0.0}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-change-me-in-production-please}
+      APP_DATABASE_URL: ${APP_DATABASE_URL:-postgresql://profit_user:profit_pass@app-db:5432/profit_guard}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3301}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123456}
+      COST_CURRENCY: ${COST_CURRENCY:-CNY}
+      DEFAULT_PROFIT_RATE_ALERT_THRESHOLD: ${DEFAULT_PROFIT_RATE_ALERT_THRESHOLD:-0}
+      DEFAULT_ABNORMAL_SPEND_MULTIPLIER: ${DEFAULT_ABNORMAL_SPEND_MULTIPLIER:-5}
+      DEFAULT_REVENUE_MULTIPLIER: ${DEFAULT_REVENUE_MULTIPLIER:-1}
+    depends_on:
+      - app-db
+    ports:
+      - "4400:4000"
+
+  app-frontend:
+    build:
+      context: ./frontend
+    container_name: profit-guard-frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Profit Guard}
+      API_PROXY_TARGET: ${API_PROXY_TARGET:-http://app-backend:4000}
+    depends_on:
+      - app-backend
+    ports:
+      - "3301:3000"
+
+volumes:
+  app_db_data:

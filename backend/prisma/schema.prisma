@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("APP_DATABASE_URL")
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ModelCost {
+  id               String   @id @default(cuid())
+  modelName        String   @unique
+  costMode         String
+  costRatio        Decimal? @db.Decimal(18, 6)
+  inputCostPer1m   Decimal? @db.Decimal(18, 6)
+  outputCostPer1m  Decimal? @db.Decimal(18, 6)
+  currency         String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model AlertEvent {
+  id          String   @id @default(cuid())
+  type        String
+  level       String
+  title       String
+  message     String
+  entityType   String?
+  entityId     String?
+  payload     Json?
+  createdAt   DateTime @default(now())
+}
+
+model DailyUserMetric {
+  id          String   @id @default(cuid())
+  date        DateTime
+  userId      String
+  userName    String?
+  requests    Int
+  revenue     Decimal  @db.Decimal(18, 6)
+  cost        Decimal  @db.Decimal(18, 6)
+  profit      Decimal  @db.Decimal(18, 6)
+  lastRequestAt DateTime?
+
+  @@unique([date, userId])
+}
+
+model DailyModelMetric {
+  id          String   @id @default(cuid())
+  date        DateTime
+  modelName   String
+  requests    Int
+  tokens      BigInt?
+  revenue     Decimal  @db.Decimal(18, 6)
+  cost        Decimal  @db.Decimal(18, 6)
+  profit      Decimal  @db.Decimal(18, 6)
+
+  @@unique([date, modelName])
+}
+
+model DailyChannelMetric {
+  id            String   @id @default(cuid())
+  date          DateTime
+  channelId     String
+  channelName   String?
+  channelType   String?
+  requests      Int
+  successCount  Int
+  failureCount  Int
+  failureRate   Decimal  @db.Decimal(10, 4)
+  avgLatencyMs  Decimal? @db.Decimal(18, 4)
+  lastError     String?
+
+  @@unique([date, channelId])
+}
