@@ -1,4 +1,4 @@
-const apiProxyTarget = process.env.API_PROXY_TARGET || "http://app-backend:4000";
+const apiProxyTarget = process.env.API_PROXY_TARGET || "/backend";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
